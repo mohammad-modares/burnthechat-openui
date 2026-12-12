@@ -1,0 +1,1 @@
+{"description":"ScamCheck UI — Telegram Mini App safety dashboard generated as OpenUI Lang","engines":{"node":">=18"},"name":"burnthechat-openui","scripts":{"start":"node src/server.js","test":"node --test test/score.test.js"},"type":"module","version":"1.0.0"}

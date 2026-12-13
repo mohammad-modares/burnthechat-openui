@@ -16,6 +16,8 @@ createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({ ...r, openuiLang: lang, source }));
   }
-  const html = await readFile(new URL("../index.html", import.meta.url));
-  res.writeHead(200, { "Content-Type": "text/html" }); res.end(html);
+  const file = url.pathname === "/bundle.js" ? "../bundle.js" : "../index.html";
+  const type = url.pathname === "/bundle.js" ? "text/javascript" : "text/html";
+  const body = await readFile(new URL(file, import.meta.url));
+  res.writeHead(200, { "Content-Type": type }); res.end(body);
 }).listen(port, () => console.log(`http://localhost:${port}`));

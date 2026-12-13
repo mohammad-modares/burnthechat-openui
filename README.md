@@ -7,16 +7,23 @@ and the exact factors behind it. Built from the scam-check inside [MiniBazaar](h
 a trilingual Telegram Mini App marketplace with security reviews.
 
 ## How OpenUI does real work
-- `src/openui.js` emits an OpenUI Lang program (`Dashboard / VerdictCard / FactorList / FactorRow / Advice`)
-  for every check; the page renders that program.
+- `src/openui.js` emits a **valid OpenUI Lang** program for every check — positional statements, e.g.
+  `root = Dashboard("Mini App Safety Check", [verdict, factors, advice])` with
+  `verdict = VerdictCard("confirmed-risk", 80, "message", "…")`, `FactorList([FactorRow("…", 50), …])`, `Advice("…")`.
+- `src/library.js` defines those components with the official `defineComponent` + Zod schemas and
+  `createLibrary({ root: "Dashboard" })`; `src/app.js` renders the program with the official
+  **`Renderer` from `@openuidev/react-lang`** — the Lang text drives the UI, nothing is hand-rendered.
+- A test parses generated programs with the official `createParser` and asserts zero errors/unresolved refs.
 - With `THESYS_API_KEY` set, the Lang is requested from **OpenUI Gateway**
   (`https://api.thesys.dev/v1`, OpenAI-compatible) and falls back to the local generator on error.
 - Without a key it runs fully free — no card, no signup — so judges can run it instantly.
 
 ## Run
 ```bash
-npm start          # http://localhost:4173
-npm test           # 3 tests
+npm install
+npm start          # builds bundle.js, serves http://localhost:4173
+npm test           # 4 tests incl. official-parser validity
+npm run build      # esbuild -> bundle.js (committed for GitHub Pages)
 THESYS_API_KEY=sk-th-… npm start   # optional: generate via OpenUI Gateway
 ```
 

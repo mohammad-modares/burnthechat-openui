@@ -14,12 +14,15 @@
 ScamCheck UI is a Telegram Mini App safety dashboard whose UI is generated as OpenUI Lang,
 not a chat wrapper. Paste a bot username, t.me link, wallet address, or suspicious message
 and you get a risk score, a three-state verdict (no-known-reports / risk-indicators /
-confirmed-risk — never "safe"), and the exact factors behind it. Every check emits an
-OpenUI Lang program (Dashboard / VerdictCard / FactorList / FactorRow / Advice) that the
-page renders; with a THESYS_API_KEY the Lang is requested from the OpenUI Gateway
-(api.thesys.dev/v1) with a deterministic local fallback, so it also runs free with no card.
-Built from the scam-check inside MiniBazaar, a trilingual Telegram Mini App marketplace
-with security reviews (150 listed apps). Tests: 3/3 pass (`npm test`).
+confirmed-risk — never "safe"), and the exact factors behind it. Every check emits a valid OpenUI Lang program
+(root = Dashboard("Mini App Safety Check", [verdict, factors, advice]) with VerdictCard /
+FactorList / FactorRow / Advice statements) that the official @openuidev/react-lang Renderer
+renders against a defineComponent/createLibrary component library — the Lang drives the UI.
+With a THESYS_API_KEY the Lang is requested from the OpenUI Gateway (api.thesys.dev/v1) with a
+deterministic local fallback, so it also runs free with no card. Built from the scam-check
+inside MiniBazaar, a trilingual Telegram Mini App marketplace with security reviews (150 listed
+apps). Tests: 4/4 pass (`npm test`), including official createParser validation of the
+generated Lang with zero errors.
 
 ## X post (user posts from @0xmadirax — exact copy-paste, 266 chars)
 ```

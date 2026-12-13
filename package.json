@@ -1,1 +1,25 @@
-{"description":"ScamCheck UI — Telegram Mini App safety dashboard generated as OpenUI Lang","engines":{"node":">=18"},"name":"burnthechat-openui","scripts":{"start":"node src/server.js","test":"node --test test/score.test.js"},"type":"module","version":"1.0.0"}
+{
+  "description": "ScamCheck UI \u2014 Telegram Mini App safety dashboard generated as OpenUI Lang",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "burnthechat-openui",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/score.test.js",
+    "build": "esbuild src/app.js --bundle --minify --define:process.env.NODE_ENV='\"production\"' --outfile=bundle.js",
+    "prestart": "npm run build"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "@openuidev/lang-core": "^1.3.0",
+    "@openuidev/react-lang": "^1.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

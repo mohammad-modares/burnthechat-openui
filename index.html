@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>ScamCheck UI — OpenUI</title>
+<style>body{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 16px;background:#0b0f14;color:#e6edf3}
+input{width:72%;padding:12px;border-radius:10px;border:1px solid #30363d;background:#161b22;color:#fff;font-size:16px}
+button{padding:12px 18px;border-radius:10px;border:0;background:#2f81f7;color:#fff;cursor:pointer;font-size:16px}
+.card{border:1px solid #30363d;border-radius:14px;padding:18px;margin-top:18px;background:#161b22}
+pre{white-space:pre-wrap;color:#7ee787;font-size:13px}.big{font-size:48px;font-weight:800}</style>
+<h1>🛡 ScamCheck UI</h1><p>Paste a bot, t.me link, wallet, or suspicious message. The dashboard below is generated as <b>OpenUI Lang</b> — no chat.</p>
+<input id=q placeholder="@somebot, t.me/…, 0x…, or paste message"><button onclick=go()>Check</button>
+<div id=out></div>
+<script>
+// Tiny renderer for the OpenUI Lang components this app emits
+// (Dashboard / VerdictCard / FactorList / FactorRow / Advice).
+// Primary path: /api/check (server, optional OpenUI Gateway).
+// Static fallback (e.g. GitHub Pages): same deterministic scoring in-page.
+const PATTERNS=[
+ [/seed phrase|recovery phrase|mnemonic/i,"Asks for seed/recovery phrase",50],
+ [/private key/i,"Asks for private key",50],
+ [/guaranteed (profit|return)|100x|double your/i,"Guaranteed-profit claim",30],
+ [/connect wallet.*(claim|airdrop|reward)/i,"Wallet-connect claim bait",25],
+ [/t\.me\/[a-z0-9_]*(official|support|admin)[a-z0-9_]*/i,"Impersonation-style handle",15],
+ [/bit\.ly|tinyurl|t\.co\//i,"Shortened link hides destination",10]];
+function localCheck(raw){
+  const text=String(raw||"").trim();
+  const factors=PATTERNS.filter(p=>p[0].test(text)).map(p=>({label:p[1],pts:p[2]}));
+  const isWallet=/^(0x[a-fA-F0-9]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}|UQ[A-Za-z0-9_-]{46})$/.test(text);
+  const isBot=/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}bot$/i.test(text)||/t\.me\/[a-zA-Z0-9_]+/.test(text);
+  if(isWallet)factors.push({label:"Wallet address — verify on-chain history before sending",pts:5});
+  const score=Math.min(100,factors.reduce((s,f)=>s+f.pts,0));
+  const verdict=score>=50?"confirmed-risk":score>0?"risk-indicators":"no-known-reports";
+  const kind=isWallet?"wallet":isBot?"bot/link":"message";
+  const rows=factors.length?factors.map(f=>`    FactorRow(label="${f.label}", points=${f.pts})`).join(",\n")
+    :`    FactorRow(label="No scam patterns matched", points=0)`;
+  const openuiLang=`<Dashboard title="Mini App Safety Check">\n  <VerdictCard verdict="${verdict}" score=${score} kind="${kind}" input="${text.slice(0,80).replace(/"/g,'\\"')}" />\n  <FactorList>\n${rows}\n  </FactorList>\n  <Advice verdict="${verdict}" />\n</Dashboard>`;
+  return {input:text,kind,score,verdict,factors,openuiLang,source:"local-generator"};
+}
+async function go(){
+  let r;
+  try{
+    const res=await fetch('/api/check?q='+encodeURIComponent(q.value));
+    if(!res.ok)throw new Error(res.status);
+    r=await res.json();
+  }catch{ r=localCheck(q.value); }
+  const color=r.verdict==='confirmed-risk'?'#f85149':r.verdict==='risk-indicators'?'#d29922':'#3fb950';
+  const open=new URLSearchParams(location.search).get('open')==='1'?' open':'';
+  out.innerHTML=`<div class=card><div class=big style="color:${color}">${r.score}/100</div>
+  <b>${r.verdict}</b> · ${r.kind}<ul>${r.factors.map(f=>`<li>${f.label} (+${f.pts})</li>`).join('')||'<li>No scam patterns matched</li>'}</ul>
+  <p>${r.verdict==='no-known-reports'?'No known reports — that is not a guarantee of safety.':'Do not connect a wallet or share a seed phrase.'}</p>
+  <details${open}><summary>OpenUI Lang (${r.source})</summary><pre>${r.openuiLang.replace(/</g,'&lt;')}</pre></details></div>`;
+}
+// Deep link: ?q=<input> auto-runs a check; &open=1 expands the OpenUI Lang.
+const params=new URLSearchParams(location.search);
+if(params.get('q')){ q.value=params.get('q'); go(); }
+</script>

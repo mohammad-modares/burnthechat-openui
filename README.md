@@ -26,3 +26,7 @@ THESYS_API_KEY=sk-th-… npm start   # optional: generate via OpenUI Gateway
 3. Expand "OpenUI Lang" → show the generated program.
 4. Paste `@kalameh_game_bot` → no-known-reports, with the honest "not a guarantee" note.
 5. Close: "Same engine powers MiniBazaar's scam-check for 150 listed Mini Apps."
+
+## Live demo
+https://mohammad-modares.github.io/burnthechat-openui/ (static build — same scoring in-page;
+the Node server adds the optional OpenUI Gateway path). Demo video: `demo.mp4` (72s).
